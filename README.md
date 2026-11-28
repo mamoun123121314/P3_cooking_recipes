@@ -1,5 +1,5 @@
-# P2_Micro_Blogging (Group 25)
-This project is meant to simulate a web-blogging application, where users can interact with each other and make posts. The purpose of this project is to build and manage a large database for a full-stack application, and understand how it is meant to be used. The original project structure is provided by Prof. Sami Menik at the University of Georgia.
+# P3_cooking_recipes (Group 25)
+This project is meant to simulate an archive web application, where users can view recorded cooking recipes as well add to it with their own personal recipes. The purpose of this project is to build and manage a large database for a full-stack application, and understand how it is meant to be used. The original project structure is provided by Prof. Sami Menik at the University of Georgia.
 
 ## Group 25 Members 
 - Mia Martinez
@@ -13,15 +13,12 @@ This project is meant to simulate a web-blogging application, where users can in
 
 **Mia Martinez:**
 - Implemented profile page
-- Implemented features of a post
-- Created and Managed database schema
 
 **Amy Vu:**
 - Implemented posting function
 - Implemented targetted posts on home page
 
 **Joshua Mark:**
-- Implemented hashtag searching
 - Implemented bookmarks page
 - Created github and README files
 
@@ -31,8 +28,22 @@ This project is meant to simulate a web-blogging application, where users can in
 - Managed contribution form
 
 **Adiva Parisa:**
-- Implemented a Who to Follow feature that recommends users based on mutual connections and shared hashtags in recent posts.
 - Added recommendation scoring, ranking, and filtering to exclude users with no recommendation signals.
 - Integrated the recommendations into the People page with a message for when no recommendations are available.
 
 ## How to Use:
+- Make sure Docker is running, and has a running container.
+- Start the webapp. This can be done by running the appropriate `.bat` or `.sh` file (depends on your OS).
+    - If the running the appropriate start file does not work, try opening the file in a text-editor (or IDE) and copy-pasting the command directly into Powershell (this has been a re-occuring problem).  
+
+## Some Other Notes:
+1) This project uses a local copy of the dataset ["RecipeNLG (cooking recipes dataset)" from kaggle.com](https://www.kaggle.com/datasets/paultimothymooney/recipenlg), HOWEVER, this local copy has been greatly reduced. 
+<br> The original dataset contains several million recipes (over 2 GB of raw data) and storing/managing a dataset of that size prior to it being uploaded into your docker container is not at all logical (and is frankly beyond the scope of this assignment). 
+<br> Therefore, we have reduced the original dataset to a local copy of 1,500 entries (recipes) (roughly 1 MB or 0.05% of the original size) and this will be used to populate the web-app with "starting data"
+2) Also on the topic of the starting dataset, in `database_setup.sql` there is a seperate recipe table that only stores a hashcode of each recipe (this can be thought of as something similar to a checksum for each recipe). This is used in combination with `RecipeDatasetImporter.java` as part of the process of loading the starting data into your docker container. 
+<br> In essence, both `database_setup.sql` and `RecipeDatasetImporter.java` will be ran on each app-startup and will ensure that your docker container is not missing the database or any of the tables. `RecipeDatasetImporter.java` will then try to load the recipes from `dataset.csv` into your docker container (into the "recipe" table) and will refer to the hashcodes in "recipeHashes" table to avoid adding duplicates.
+3) Finally, in a similar way manner of the "recipeHashes" table, there is another table called "importSuccess" that has a single row with a boolean, a version code, and a timestamp. This represents whether or not (and when) `RecipeDatasetImporter.java` has been ran in its entirety successfully (i.e. `dataset.csv` has been fully loaded into docker). This is used as a bigger shortcut in the web-app's startups after its first so the entire importting process can be skipped. 
+
+## Known Shortcommings:
+1) This project assumes that `dataset.csv` will remain unchanged.
+2) This project makes no attempt to evaluate the SQL tables. If it is missing, it will be added, but if a table has incorrect features or rows, this project will not check for or correct it. 
